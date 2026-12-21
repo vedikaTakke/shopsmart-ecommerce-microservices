@@ -1,16 +1,13 @@
 package com.enterprise.Product_Service.dto;
 
-import lombok.Data;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 
-@Data
+@Builder
 @Setter
 @Getter
-@RequiredArgsConstructor
+
 public class ViewProductDto {
     private Long id;
     private String name;
@@ -19,8 +16,10 @@ public class ViewProductDto {
     private Long categoryId;
     private String categoryName;
     private String image_url;
+    private int quantity;
+    private String  stockStatus;
 
-    public ViewProductDto(Long id, String name, String description, BigDecimal price, Long categoryId, String categoryName, String image_url) {
+    public ViewProductDto(Long id, String name, String description, BigDecimal price, Long categoryId, String categoryName, String image_url,int quantity,String stockStatus) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -28,5 +27,7 @@ public class ViewProductDto {
         this.categoryId = categoryId;
         this.categoryName = categoryName;
         this.image_url = image_url;
+        this.quantity=quantity;
+        this.stockStatus=stockStatus;
     }
 }

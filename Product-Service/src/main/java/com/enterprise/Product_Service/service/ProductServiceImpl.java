@@ -1,5 +1,6 @@
 package com.enterprise.Product_Service.service;
 
+import com.enterprise.Product_Service.client.InventoryClient;
 import com.enterprise.Product_Service.dto.*;
 import com.enterprise.Product_Service.entity.Category;
 import com.enterprise.Product_Service.entity.Product;
@@ -7,6 +8,9 @@ import com.enterprise.Product_Service.exception.CategoryNotFoundException;
 import com.enterprise.Product_Service.exception.ProductNotFoundException;
 import com.enterprise.Product_Service.repo.CategoryRepo;
 import com.enterprise.Product_Service.repo.ProductRepo;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -22,6 +26,8 @@ public class ProductServiceImpl implements ProductService {
     private final ModelMapper modelMapper;
     private final ProductRepo productRepo;
     private final CategoryRepo categoryRepo;
+    private final InventoryClient inventoryClient;
+
 
     @Override
     public AddProductDto addProduct(AddProductDto addProductDto) {
@@ -38,18 +44,43 @@ public class ProductServiceImpl implements ProductService {
     public List<ViewProductDto> viewProduct() {
         List<Product> productList = productRepo.findAll();
         List<Product> filterActiveProduct = productList.stream().filter(element -> element.getActive() == true).toList();
-        return filterActiveProduct.stream().map(element -> new ViewProductDto(element.getId(), element.getName(),
-                element.getDescription(), element.getPrice(), element.getCategory().getId(), element.getCategory().getName(), element.getImage_url())).toList();
+
+        List<ViewProductDto> list = filterActiveProduct.stream().map(element -> {
+                    InventoryResponseDto productId = getProductFromInventory(element.getId());
+                    return ViewProductDto.builder()
+                            .id(element.getId())
+                            .name(element.getName())
+                            .description(element.getDescription())
+                            .price(element.getPrice())
+                            .categoryId(element.getCategory().getId())
+                            .categoryName(element.getCategory().getName())
+                            .image_url(element.getImage_url())
+                            .quantity(productId.getQuantity())
+                            .stockStatus(productId.getStockStatus())
+                            .build();
+                }
+        ).toList();
+        return list;
+
+
+    }
+
+    public InventoryResponseDto getProductFromInventory(Long productid) {
+        List<InventoryResponseDto> productIdFromInventory = inventoryClient.getInventoryByProduct();
+        InventoryResponseDto result = productIdFromInventory.stream().filter(element ->
+                element.getProductId().equals(productid)).findFirst().orElse(null);
+        return result;
     }
 
     @Override
     public ViewProductByIdDto viewProductById(Long id) {
         Product product = productRepo.findById(id).orElseThrow(() -> new ProductNotFoundException("Product Not Found"));
         ViewProductByIdDto productByIdDto = modelMapper.map(product, ViewProductByIdDto.class);
-
-        ViewProductByIdDto productByIdDto1 = new ViewProductByIdDto(productByIdDto.getId(), productByIdDto.getName(), productByIdDto.getDescription(), productByIdDto.getPrice(),
+        InventoryResponseDto productFromInventory = inventoryClient.getInventoryByProductId(id);
+        ViewProductByIdDto productByIdDto1 = new ViewProductByIdDto(productByIdDto.getId(), productByIdDto.getName(),
+                productByIdDto.getDescription(), productByIdDto.getPrice(),
                 productByIdDto.getImage_url(), productByIdDto.getActive(),
-                productByIdDto.getCreated_at(), productByIdDto.getUpdated_at(), productByIdDto.getCategory());
+                productByIdDto.getCreated_at(), productByIdDto.getUpdated_at(), productByIdDto.getCategory(), productFromInventory.getQuantity(), productFromInventory.getStockStatus());
         return productByIdDto1;
 
 
@@ -95,8 +126,23 @@ public class ProductServiceImpl implements ProductService {
         CategoryDto categoryDto = modelMapper.map(category, CategoryDto.class);
         List<Product> products = category.getProducts();
         List<Product> ActiveProductList = products.stream().filter(product -> product.getActive() == true).toList();
-        List<ViewProductByCategory> finalListOfPRoductInBelongToCategory = ActiveProductList.stream().map(element -> new ViewProductByCategory(categoryDto, element.getId(), element.getName(), element.getDescription(), element.getPrice(),
-                element.getImage_url(), element.getActive(), element.getCreated_at(), element.getUpdated_at())).toList();
+        List<ViewProductByCategory> finalListOfPRoductInBelongToCategory = ActiveProductList.stream().map(element -> {
+            InventoryResponseDto productFromInventory = inventoryClient.getInventoryByProductId(element.getId());
+            return ViewProductByCategory.builder()
+                    .categoryDto(categoryDto)
+                    .id(element.getId())
+                    .name(element.getName())
+                    .description(element.getDescription())
+                    .price(element.getPrice())
+                    .image_url(element.getImage_url())
+                    .active(element.getActive())
+                    .created_at(element.getCreated_at())
+                    .updated_at(element.getUpdated_at())
+                    .quantity(productFromInventory.getQuantity())
+                    .stockStatus(productFromInventory.getStockStatus())
+                    .build();
+
+        }).toList();
         return finalListOfPRoductInBelongToCategory;
     }
 }

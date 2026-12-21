@@ -3,18 +3,15 @@ package com.enterprise.Product_Service.dto;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.Data;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Data
+
 @Getter
 @Setter
-@RequiredArgsConstructor
+@Builder
 public class ViewProductByCategory {
     private CategoryDto categoryDto;
     private Long id;
@@ -25,10 +22,13 @@ public class ViewProductByCategory {
     private Boolean active;
     private LocalDateTime created_at;
     private LocalDateTime updated_at;
+    private int quantity;
+    private String stockStatus;
 
 
     public ViewProductByCategory(CategoryDto categoryDto,
-                                 Long id, String name, String description, BigDecimal price, String image_url, Boolean active, LocalDateTime created_at, LocalDateTime updated_at) {
+                                 Long id, String name, String description, BigDecimal price, String image_url,
+                                 Boolean active, LocalDateTime created_at, LocalDateTime updated_at,int quantity,String stockStatus) {
         this.categoryDto = categoryDto;
         this.id = id;
         this.name = name;
@@ -38,5 +38,7 @@ public class ViewProductByCategory {
         this.active = active;
         this.created_at = created_at;
         this.updated_at = updated_at;
+        this.quantity=quantity;
+        this.stockStatus=stockStatus;
     }
 }

@@ -23,9 +23,11 @@ public class ViewProductByIdDto {
     private LocalDateTime created_at;
     private LocalDateTime updated_at;
     private CategoryDto category;
+    private Integer quantity;
+    private String stockStatus;
 
     public ViewProductByIdDto(Long id, String name, String description, BigDecimal price, String image_url, Boolean active,
-                              LocalDateTime created_at, LocalDateTime updated_at, CategoryDto category) {
+                              LocalDateTime created_at, LocalDateTime updated_at, CategoryDto category,Integer quantity,String stockStatus) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -35,5 +37,7 @@ public class ViewProductByIdDto {
         this.created_at = created_at;
         this.updated_at = updated_at;
         this.category = category;
+        this.quantity=quantity;
+        this.stockStatus=stockStatus;
     }
 }

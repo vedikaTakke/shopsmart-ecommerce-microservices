@@ -5,6 +5,7 @@ import com.enterprise.Inventory_Service.model.ApiResponse;
 import com.enterprise.Inventory_Service.service.InventoryService;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.java.Log;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api")
+@Log
 public class InventoryController {
     private final InventoryService inventoryService;
 
@@ -26,6 +28,7 @@ public class InventoryController {
 
     @GetMapping("/inventory/{productId}")
     public ResponseEntity<ApiResponse<RetrieveInventoryDto>> retrieveProduct(@PathVariable Long productId) {
+        log.info("InventoryController.retrieveProduct");
         RetrieveInventoryDto retrieveProduct = inventoryService.retrieveProduct(productId);
         ApiResponse<RetrieveInventoryDto> response = new ApiResponse<>(HttpStatus.OK.value(), "successfully retrieve product from inventory", retrieveProduct);
         return ResponseEntity.status(HttpStatus.OK).body(response);
