@@ -17,7 +17,7 @@ public class ViewProductDto {
     private String categoryName;
     private String image_url;
     private int quantity;
-    private String  stockStatus;
+    private String stockStatus;
 
     public ViewProductDto(Long id, String name, String description, BigDecimal price, Long categoryId, String categoryName, String image_url,int quantity,String stockStatus) {
         this.id = id;
